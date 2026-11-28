@@ -4,6 +4,11 @@ Changelog
 6.4.0 (unreleased)
 ------------------
 
+- Fix the Bandit security check workflow: run ``bandit`` directly instead of the
+  unmaintained ``ioggstream/bandit-report-artifacts`` Docker action (#312).
+  Add a timeout to the draftjs converter request.
+  [mamico]
+
 - Convert old-style behavior names to short names for Venue and, as a safety net, for all other content-types (upgrade-step 8000).
   [cekk]
 

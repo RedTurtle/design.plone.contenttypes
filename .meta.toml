@@ -37,6 +37,11 @@ codespell_skip = "*.po,*.pot,*.pt,*.xml,*.zcml,*.json,README.md,CHANGES.rst"
 codespell_ignores = "possibile,nome,termine,strutture,momento,amministrative,collegate,stati,alle,parma,serie,ore,fase,differente,visibile,impossibile,foto,aplha,tre,allo,compatibile,esclude"
 
 [pre_commit]
+# lxml 6.2.0 makes zpretty 4.0.3 rewrite ZCML/XML files (drops xmlns declarations).
+zpretty_extra_lines = """
+        additional_dependencies:
+          - "lxml<6.2"
+"""
 # Maintenance views for site administrators, not part of the translated UI.
 i18ndude_extra_lines = """
         exclude: ^src/design/plone/contenttypes/browser/utils/templates/.*\\.pt$

@@ -1,24 +1,27 @@
 name: Security check - Bandit
+permissions: {}
 
-on: push
+on:
+  push:
+  workflow_dispatch:
 
 jobs:
-  build:
+  bandit:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+
+    - name: Install Bandit
+      run: python -m pip install bandit
 
     - name: Security check - Bandit
-      uses: ioggstream/bandit-report-artifacts@v1.7.4
-      with:
-        project_path: src
-        # ignore_failure: true
-
-    # This is optional
-    #- name: Security check report artifacts
-    #  uses: actions/upload-artifact@v4
-    #  with:
-    #    name: Security report
-    #    path: output/security_report.txt
-
+      run: bandit -r src --ini src/.bandit
