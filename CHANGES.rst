@@ -7,8 +7,6 @@ Changelog
 - Fix the Bandit security check workflow: run ``bandit`` directly instead of the
   unmaintained ``ioggstream/bandit-report-artifacts`` Docker action (#312).
   Add a timeout to the draftjs converter request.
-  Pin ``lxml<6.2`` for the ``zpretty`` pre-commit hook (lxml 6.2.0 makes it
-  rewrite ZCML/XML files and breaks the QA job).
   [mamico]
 
 - Convert old-style behavior names to short names for Venue and, as a safety net, for all other content-types (upgrade-step 8000).
