@@ -133,7 +133,7 @@ def _conversion_tool(html):
         raise Exception(
             "DRAFTJS_CONVERTER_URL environment variable not set. Unable to convert html to draftjs."  # noqa
         )
-    resp = requests.post(draftjs_converter, data={"html": html})
+    resp = requests.post(draftjs_converter, data={"html": html}, timeout=30)
     if resp.status_code != 200:
         raise Exception(f"Unable to convert to draftjs this html: {html}")
     return resp.json()["data"]
