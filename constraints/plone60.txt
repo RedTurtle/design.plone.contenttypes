@@ -119,7 +119,7 @@ collective.recipe.omelette==2.0.0
 collective.recipe.plonesite==1.12.0
 collective.recipe.template==2.2
 collective.recipe.vscode==0.1.9
-collective.regenv==1.0.0rc1
+collective.regenv==1.0.0
 collective.sentry==0.3.2
 collective.stats==1.1.0
 collective.taskqueue2==1.0a1
@@ -585,4 +585,4 @@ zope.testrunner==7.2
 zope.traversing==5.0
 zope.viewlet==5.0
 zopfli==0.2.2
-setuptools<82
+setuptools==80.10.2

@@ -8,6 +8,10 @@ Changelog
   so they inherit its limits on ``expand.navigation.depth`` and on the navigation tree size.
   Requires redturtle.volto >= 5.10.1.
   [cekk]
+- Fix the Bandit security check workflow: run ``bandit`` directly instead of the
+  unmaintained ``ioggstream/bandit-report-artifacts`` Docker action (#312).
+  Add a timeout to the draftjs converter request.
+  [mamico]
 
 - Convert old-style behavior names to short names for Venue and, as a safety net, for all other content-types (upgrade-step 8000).
   [cekk]

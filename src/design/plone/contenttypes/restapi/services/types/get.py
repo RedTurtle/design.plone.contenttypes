@@ -196,7 +196,7 @@ class TypesGet(BaseGet):
                 if not result["properties"]["country"].get("default", ""):
                     result["properties"]["country"]["default"] = {
                         "title": "Italia",
-                        "token": "380",
+                        "token": "380",  # nosec B105
                     }
             if "city" in result["properties"]:
                 if not result["properties"]["city"].get("default", ""):
