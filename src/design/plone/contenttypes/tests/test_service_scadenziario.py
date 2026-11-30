@@ -92,6 +92,37 @@ class ScadenziarioTest(unittest.TestCase):
         # results are in asc order
         self.assertEqual(response["items"], sorted(response["items"]))
 
+    def test_next_days_query_limits_recurrence_occurrences_to_range(self):
+        now = datetime.now()
+        event = api.content.create(
+            container=self.portal,
+            type="Event",
+            title="Daily event starting tomorrow",
+            start=now.replace(hour=8) + timedelta(days=1),
+            end=now.replace(hour=9) + timedelta(days=1),
+            recurrence="RRULE:FREQ=DAILY;COUNT=400",
+        )
+        commit()
+
+        response = self.api_session.post(
+            f"{self.portal_url}/@scadenziario",
+            json={
+                "query": [
+                    {
+                        "i": "start",
+                        "o": "plone.app.querystring.operation.date.lessThanRelativeDate",
+                        "v": "10",
+                    }
+                ]
+            },
+        ).json()
+
+        last_day = (now + timedelta(days=10)).date().strftime("%Y/%m/%d")
+        self.assertTrue(response["items"])
+        self.assertLessEqual(max(response["items"]), last_day)
+        self.assertEqual(len(response["items"]), 10)
+        self.assertEqual(event.start.date().strftime("%Y/%m/%d"), response["items"][0])
+
     def test_recurring_event_excludes_start_date_not_matching_byday_rule(self):
         # an event spanning multiple weeks
         # (e.g. from Thursday the 2nd to Friday the 17th) with a
