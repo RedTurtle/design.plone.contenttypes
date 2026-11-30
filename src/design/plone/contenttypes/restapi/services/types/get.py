@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from design.plone.contenttypes import _
 from design.plone.contenttypes.controlpanels.geolocation_defaults import (
     IGeolocationDefaults,
@@ -151,13 +150,27 @@ class TypesGet(BaseGet):
     def customize_document_schema(self, result):
         moved = ["image", "image_caption", "preview_image"]
         removed = ["preview_caption"]
+        fieldsets = []
         for fieldset in result.get("fieldsets", []):
             if fieldset.get("id", "") == "testata":
                 fieldset["fields"] = moved + fieldset["fields"]
-            if fieldset.get("id", "") == "default":
-                fieldset["fields"] = [
+            else:
+                # Plone 6.0 has these fields in "default", plone.volto >= 5
+                # (Plone 6.1+) in its own "preview_image" fieldset: remove them
+                # everywhere, to not have them twice in the form.
+                fields = [
                     x for x in fieldset["fields"] if x not in moved and x not in removed
                 ]
+                if (
+                    fieldset["fields"]
+                    and not fields
+                    and fieldset.get("id") != "default"
+                ):
+                    # do not leave an empty fieldset
+                    continue
+                fieldset["fields"] = fields
+            fieldsets.append(fieldset)
+        result["fieldsets"] = fieldsets
         return result
 
     def customize_persona_schema(self, result):
@@ -183,7 +196,7 @@ class TypesGet(BaseGet):
                 if not result["properties"]["country"].get("default", ""):
                     result["properties"]["country"]["default"] = {
                         "title": "Italia",
-                        "token": "380",
+                        "token": "380",  # nosec B105
                     }
             if "city" in result["properties"]:
                 if not result["properties"]["city"].get("default", ""):
@@ -276,7 +289,7 @@ class TypesGet(BaseGet):
         return result
 
     def reply(self):
-        result = super(TypesGet, self).reply()
+        result = super().reply()
         if "fieldsets" in result:
             result["fieldsets"] = self.reorder_fieldsets(schema=result)
         pt = self.request.PATH_INFO.split("/")[-1]

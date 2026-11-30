@@ -1,7 +1,7 @@
-# -*- coding: utf-8 -*-
 from collective.taxonomy import PATH_SEPARATOR
 from collective.taxonomy.interfaces import ITaxonomy
 from design.plone.contenttypes.interfaces import IDesignPloneContenttypesLayer
+from design.plone.contenttypes.utils import get_folder_contents
 from plone import api
 from plone.dexterity.interfaces import IDexterityContainer
 from plone.dexterity.interfaces import IDexterityContent
@@ -16,7 +16,7 @@ from zope.i18n import translate
 from zope.interface import implementer
 
 
-class MetaTypeSerializer(object):
+class MetaTypeSerializer:
     def get_design_meta_type(self):
         ttool = api.portal.get_tool("portal_types")
         tipologia_notizia = getattr(self.context, "tipologia_notizia", "")
@@ -42,9 +42,7 @@ class MetaTypeSerializer(object):
 @adapter(IDexterityContent, IDesignPloneContenttypesLayer)
 class SerializeToJson(BaseSerializer, MetaTypeSerializer):
     def __call__(self, version=None, include_items=True):
-        result = super(SerializeToJson, self).__call__(
-            version=version, include_items=include_items
-        )
+        result = super().__call__(version=version, include_items=include_items)
         result["design_italia_meta_type"] = self.get_design_meta_type()
         return result
 
@@ -53,9 +51,7 @@ class SerializeToJson(BaseSerializer, MetaTypeSerializer):
 @adapter(IDexterityContainer, IDesignPloneContenttypesLayer)
 class SerializeFolderToJson(BaseFolderSerializer, MetaTypeSerializer):
     def __call__(self, version=None, include_items=True):
-        result = super(SerializeFolderToJson, self).__call__(
-            version=version, include_items=include_items
-        )
+        result = super().__call__(version=version, include_items=include_items)
         result["@id"] = self.context.absolute_url()
         result["design_italia_meta_type"] = self.get_design_meta_type()
 
@@ -63,5 +59,7 @@ class SerializeFolderToJson(BaseFolderSerializer, MetaTypeSerializer):
             # siamo in un sotto-elemento di quello richiesto dalla query.
             #  ritorniamo il numero di elementi totale, senza doverli ritornare
             # effettivamente.
-            result["items_total"] = self.context.getFolderContents().actual_result_count
+            result["items_total"] = get_folder_contents(
+                self.context
+            ).actual_result_count
         return result

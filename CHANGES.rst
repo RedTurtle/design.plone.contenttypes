@@ -1,10 +1,39 @@
 Changelog
 =========
 
-6.3.18 (unreleased)
+6.4.0 (unreleased)
+------------------
+
+- Fix the Bandit security check workflow: run ``bandit`` directly instead of the
+  unmaintained ``ioggstream/bandit-report-artifacts`` Docker action (#312).
+  Add a timeout to the draftjs converter request.
+  [mamico]
+
+- Convert old-style behavior names to short names for Venue and, as a safety net, for all other content-types (upgrade-step 8000).
+  [cekk]
+
+- Plone 6.1/6.2 compatibility: replace getFolderContents skin script (removed in Plone 6.2)
+  with a catalog query; add Plone 6.1 and 6.2 test environments.
+  [mamico, cekk]
+
+- Fix ``@types/Document`` with plone.volto 5+ (Plone 6.1+): ``preview_image`` was shown
+  twice (in "testata" and in the new "preview_image" fieldset) and ``preview_caption``
+  was no more hidden. Make tests independent from the Plone version.
+  [mamico]
+
+- Add Plone 6.1, 6.2 and Python 3.12, 3.13 classifiers.
+  [mamico]
+
+- Configure the package with plone.meta 2.11.1. Supported versions are now
+  Plone 6.0, 6.1 and 6.2 on Python 3.11 to 3.14.
+  [mamico]
+
+
+6.3.18 (2026-10-01)
 -------------------
 
-- Nothing changed yet.
+- Fix ``@scadenziario-day`` endpoint to return preview image properly.
+  [daniele]
 
 
 6.3.17 (2026-07-15)
@@ -98,6 +127,7 @@ Changelog
 - Fix operator order in condition in summary for apertura_bando
   [mamico]
 
+
 6.3.6 (2025-04-09)
 ------------------
 
@@ -128,6 +158,7 @@ Changelog
 
 - Added download xlsx of users in design-utils
   [mamico]
+
 - Change number of related assessore_riferimento
   [lucabel]
 - Add File to CT Documento but hide it from volto add menu
@@ -148,8 +179,10 @@ Changelog
 
 - Added the metadata preview_caption and image_caption. An upgrade step is not necessary because the metadata will primarily be used for new content.
   [mamico]
+
 - add SEO behavior to File
   [mamico]
+
 - Fix sorting in @scadenziario-day endpoint.
   [folix-01]
 - Check servizi view: remove illegal characters.
@@ -225,6 +258,7 @@ Changelog
   AttributeError: 'NoneType' object has no attribute 'absolute_url'
   [mamico]
 
+
 6.2.18 (2024-09-06)
 -------------------
 
@@ -254,10 +288,13 @@ Changelog
 
 - Workaround for empty contacts UO summaryserializer
   [mamico]
+
 - Add design.plone.contenttypes.behavior.news_base behavior (news metadata, without blocks)
   [mamico]
+
 - Add folder creation (multimedia + allegati) for "ComunicatiStampa" CT (if exists)
   [mamico]
+
 - Add "Emolumenti a carico della finanza pubblica" to Persona
   Add "Dichiarazioni di insussistenza e incompatibilità" to Persona
   [lucabel]
@@ -356,6 +393,7 @@ Changelog
 
 - converted some file and image fields as blob fields
   [mamico]
+
 
 
 6.2.3 (2024-04-16)
@@ -499,6 +537,7 @@ Changelog
   [mamico]
 
 
+
 6.1.3 (2023-11-28)
 ------------------
 
@@ -540,6 +579,7 @@ Changelog
 
 - Optionally add image_scales and image_field in Summary serializer.
   [mamico]
+
 
 - Add @@design-utils view that shows all available utility views.
   [cekk]
@@ -637,11 +677,13 @@ Changelog
   [mamico]
 
 
+
 6.0.10 (2023-06-19)
 -------------------
 
 - remove preview_caption
   [mamico]
+
 - removed required from persone_struttura field in uo
   interface.
   [eikichi18]
@@ -654,6 +696,7 @@ Changelog
   [sabrina-bongiovanni]
 - Fix url in check_servizi
   [mamico]
+
 
 6.0.8 (2023-05-04)
 ------------------

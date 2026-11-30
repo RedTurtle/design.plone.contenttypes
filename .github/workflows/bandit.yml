@@ -1,6 +1,9 @@
 name: Security check - Bandit
+permissions: {}
 
-on: push
+on:
+  push:
+  workflow_dispatch:
 
 jobs:
   analyze:

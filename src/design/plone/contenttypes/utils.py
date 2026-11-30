@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from design.plone.contenttypes.controlpanels.settings import IDesignPloneSettings
 from plone import api
 from plone.restapi.behaviors import IBlocks
@@ -7,7 +6,6 @@ from zope.interface import implementer
 
 import json
 import logging
-import six
 
 HAVE_REST_API_PRE_961 = False
 
@@ -31,7 +29,7 @@ def get_settings_for_language(field):
     )
     if not values:
         return []
-    if not isinstance(values, six.text_type):
+    if not isinstance(values, str):
         return values
     try:
         json_data = json.loads(values)
@@ -50,7 +48,7 @@ def create_default_blocks(context):
 
 def text_in_block(blocks):
     @implementer(IBlocks)
-    class FakeObject(object):
+    class FakeObject:
         """
         We use a fake object to use SearchableText Indexer
         """
@@ -75,3 +73,15 @@ def text_in_block(blocks):
     else:
         blocks_text = get_blocks_text(fakeObj)
         return text_strip(blocks_text)
+
+
+def get_folder_contents(context):
+    """
+    Replacement for the getFolderContents skin script, removed in Plone 6.2.
+    Returns catalog brains of the direct children of context, in folder order.
+    """
+    catalog = api.portal.get_tool(name="portal_catalog")
+    return catalog(
+        path={"query": "/".join(context.getPhysicalPath()), "depth": 1},
+        sort_on="getObjPositionInParent",
+    )

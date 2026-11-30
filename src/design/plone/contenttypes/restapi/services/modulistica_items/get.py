@@ -1,7 +1,7 @@
-# -*- coding: utf-8 -*-
 from design.plone.contenttypes.interfaces.cartella_modulistica import (
     ICartellaModulistica,
 )
+from design.plone.contenttypes.utils import get_folder_contents
 from plone.dexterity.utils import iterSchemata
 from plone.restapi.interfaces import IExpandableElement
 from plone.restapi.interfaces import IFieldSerializer
@@ -18,7 +18,7 @@ from zope.schema import getFields
 
 @implementer(IExpandableElement)
 @adapter(ICartellaModulistica, Interface)
-class ModulisticaItems(object):
+class ModulisticaItems:
     def __init__(self, context, request):
         self.context = context
         self.request = request
@@ -26,7 +26,7 @@ class ModulisticaItems(object):
     def __call__(self, expand=False):
         result = {
             "modulistica-items": {
-                "@id": "{}/@modulistica-items".format(self.context.absolute_url())
+                "@id": f"{self.context.absolute_url()}/@modulistica-items"
             }
         }
         if not expand:
@@ -41,7 +41,7 @@ class ModulisticaItems(object):
         if context is None:
             context = self.context
         res = []
-        for brain in context.getFolderContents():
+        for brain in get_folder_contents(context):
             if brain.portal_type == "Document" and brain.getId == "multimedia":
                 continue
             child = brain.getObject()
