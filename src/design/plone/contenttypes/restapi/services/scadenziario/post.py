@@ -175,12 +175,12 @@ class ScadenziarioSearchPost(BaseService):
     def _get_range(query_for_catalog):
         """Ricava (start, end) da usare per espandere le ricorrenze.
 
-        Gli indici "start"/"end" possono arrivare dal parser come:
-        - lista [da, a] con range "minmax" (es. "nei prossimi N giorni"),
-        - singola data con range "min" o "max".
-        Va sempre estratta una singola data (o None) per start ed end,
-        altrimenti plone.event ignora il limite e restituisce tutte le
-        occorrenze.
+        The "start"/"end" indexes can be parsed as:
+        - a [from, to] list with range "minmax" (e.g. "in the next N days"),
+        - a single date with range "min" or "max".
+        We always need to extract a single date (or None) for both start and
+        end, otherwise plone.event ignores the bound and returns every
+        occurrence.
         """
         start = None
         end = None
