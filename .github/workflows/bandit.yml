@@ -3,22 +3,21 @@ name: Security check - Bandit
 on: push
 
 jobs:
-  build:
+  analyze:
     runs-on: ubuntu-latest
-
+    permissions:
+      # required for all workflows
+      security-events: write
+      # only required for workflows in private repositories
+      actions: read
+      contents: read
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Security check - Bandit
-      uses: ioggstream/bandit-report-artifacts@v1.7.4
-      with:
-        project_path: src
-        # ignore_failure: true
-
-    # This is optional
-    #- name: Security check report artifacts
-    #  uses: actions/upload-artifact@v4
-    #  with:
-    #    name: Security report
-    #    path: output/security_report.txt
-
+      - name: Perform Bandit Analysis
+        # v1 (1.0.1) hardcodes Python 3.8, not available on ubuntu-latest anymore:
+        # pin a main commit, the only one with the python-version input
+        uses: PyCQA/bandit-action@8970b6163696044b1b81bd86df0d01a7695e65df
+        with:
+          targets: ./src
+          python-version: "3.12"

@@ -202,9 +202,7 @@ class ScadenziarioSearchPost(BaseService):
                     end = value
                 else:
                     start = value
-        end_crit = query_for_catalog.get("end") or query_for_catalog.get(
-            "effectiveend"
-        )
+        end_crit = query_for_catalog.get("end") or query_for_catalog.get("effectiveend")
         if end_crit and end is None:
             value = end_crit.get("query")
             range_ = end_crit.get("range", "")
