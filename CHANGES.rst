@@ -1,7 +1,7 @@
 Changelog
 =========
 
-6.4.0 (unreleased)
+6.4.0 (2026-12-03)
 ------------------
 
 - ``@navigation`` and the ``navigation`` expander now extend the redturtle.volto ``Navigation``,
