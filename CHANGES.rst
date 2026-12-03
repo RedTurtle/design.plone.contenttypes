@@ -44,6 +44,10 @@ Changelog
 
 - Fix ``@scadenziario-day`` endpoint to return preview image properly.
   [daniele]
+- Fixed the ``@scadenziario`` endpoint when filtering on ``effectivestart`` or
+  ``effectiveend`` with plain date strings, and
+  limit the expansion of recurring events to the date range of the query.
+  [fedevancin]
 
 
 6.3.17 (2026-07-15)
