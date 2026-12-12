@@ -409,7 +409,7 @@ pytz==2024.2
 qrcode==8.0
 readme-renderer==44.0
 redturtle.auditlog==1.0.0
-redturtle.bandi==1.6.0
+redturtle.bandi==1.6.5
 redturtle.faq==1.0.2
 redturtle.filesretriever==1.0.4
 redturtle.pasldap==1.0.0a2
@@ -557,7 +557,7 @@ zope.globalrequest==2.0
 zope.hookable==7.0
 zope.i18n==5.2
 zope.i18nmessageid==7.0
-zope.index==5.2.1
+zope.index==7.0
 zope.interface==7.2
 zope.intid==5.0
 zope.keyreference==6.0
@@ -585,4 +585,4 @@ zope.testrunner==7.2
 zope.traversing==5.0
 zope.viewlet==5.0
 zopfli==0.2.2
-setuptools==80.10.2
+setuptools<82
