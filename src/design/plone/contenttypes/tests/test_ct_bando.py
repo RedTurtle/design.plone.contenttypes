@@ -7,8 +7,6 @@ from design.plone.contenttypes.testing import (
 from design.plone.contenttypes.tests.utils import default_fieldset_fields
 from design.plone.contenttypes.tests.utils import fieldsets_ids
 from design.plone.contenttypes.tests.utils import get_fieldset_fields
-from design.plone.contenttypes.tests.utils import PLONE_61
-from design.plone.contenttypes.tests.utils import PLONE_62
 from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import SITE_OWNER_NAME
@@ -42,17 +40,16 @@ class TestBandoSchema(unittest.TestCase):
         self.assertEqual(
             portal_types["Bando"].behaviors,
             (
-                "plone.app.content.interfaces.INameFromTitle",
-                "plone.app.dexterity.behaviors.discussion.IAllowDiscussion",
-                "plone.app.dexterity.behaviors.exclfromnav.IExcludeFromNavigation",
-                "plone.app.dexterity.behaviors.id.IShortName",
-                "plone.app.dexterity.behaviors.metadata.IDublinCore",
-                "plone.app.relationfield.behavior.IRelatedItems",
-                "plone.app.versioningbehavior.behaviors.IVersionable",
-                "plone.app.contenttypes.behaviors.tableofcontents.ITableOfContents",
-                "plone.app.lockingbehavior.behaviors.ILocking",
-                "Products.CMFPlone.interfaces.constrains.ISelectableConstrainTypes",
+                "plone.namefromtitle",
+                "plone.allowdiscussion",
+                "plone.excludefromnavigation",
+                "plone.shortname",
+                "plone.dublincore",
+                "plone.relateditems",
                 "plone.versioning",
+                "plone.app.contenttypes.behaviors.tableofcontents.ITableOfContents",
+                "plone.locking",
+                "plone.constraintypes",
                 "design.plone.contenttypes.behavior.argomenti_bando",
                 "plone.textindexer",
                 "plone.translatable",
@@ -138,20 +135,17 @@ class TestBandoSchema(unittest.TestCase):
         Get the list from restapi
         """
         resp = self.api_session.get("@types/Bando").json()
-        expected = [
-            "allow_discussion",
-            "exclude_from_nav",
-            "id",
-            "versioning_enabled",
-            "table_of_contents",
-            "changeNote",
-        ]
-        if PLONE_61 and not PLONE_62:
-            # Bando (redturtle.bandi) uses the old behavior name
-            # plone.app.dexterity.behaviors.discussion.IAllowDiscussion, whose
-            # BBB alias is broken in plone.app.dexterity 4.x (Plone 6.1).
-            expected.remove("allow_discussion")
-        self.assertEqual(get_fieldset_fields(resp, "settings"), expected)
+        self.assertEqual(
+            get_fieldset_fields(resp, "settings"),
+            [
+                "allow_discussion",
+                "exclude_from_nav",
+                "id",
+                "versioning_enabled",
+                "table_of_contents",
+                "changeNote",
+            ],
+        )
 
     def test_bando_fields_categorization_fieldset(self):
         """
