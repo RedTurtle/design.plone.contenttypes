@@ -4,7 +4,16 @@ Changelog
 6.4.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Fix exports of collective.exportimport with blobs (as base64 data or blob
+  paths): files and images were exported as download urls, because our file and
+  image field serializers, registered for our browser layer, won over those of
+  collective.exportimport. They now make way for them during these exports.
+  This is a workaround: remove it (``export_serializer`` and the
+  ``collective.exportimport`` imports in ``restapi/serializers/dxfields.py``,
+  ``tests/test_exportimport_serializers.py``) once a collective.exportimport
+  release marks the request before the browser layers
+  (https://github.com/collective/collective.exportimport/pull/298).
+  [mamico]
 
 
 6.4.0 (2026-12-03)
