@@ -4,6 +4,15 @@ Changelog
 6.4.1 (unreleased)
 ------------------
 
+- Fix exports of collective.exportimport with blobs (as base64 data or blob
+  paths): files and images were exported as download urls, because our file and
+  image field serializers, registered for our browser layer, won over those of
+  collective.exportimport. They now make way for them during these exports.
+  This is a workaround: remove it (``export_serializer`` and the
+  ``collective.exportimport`` imports in ``restapi/serializers/dxfields.py``,
+  ``tests/test_exportimport_serializers.py``) once a collective.exportimport
+  release marks the request before the browser layers
+  (https://github.com/collective/collective.exportimport/pull/298).
 - Fix CI after the constraints refresh from iocomune-backend: pin
   ``experimental.noacquisition`` 1.1.0b2 (needed for Zope 6.4 / Plone 6.2.4) and
   update the Bando tests to the short behavior names used by redturtle.bandi >= 1.6.5.

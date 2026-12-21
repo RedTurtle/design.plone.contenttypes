@@ -86,7 +86,7 @@ Zope = [
 ]
 python-dateutil = ['dateutil']
 pytest-plone = ['pytest', 'zope.pytestlayer', 'plone.testing', 'plone.app.testing']
-ignore-packages = ['collective.MockMailHost']
+ignore-packages = ['collective.MockMailHost', 'collective.exportimport']
 setuptools = ['pkg_resources']
 
 ##

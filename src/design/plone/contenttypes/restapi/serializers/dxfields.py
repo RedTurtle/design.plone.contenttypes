@@ -31,8 +31,42 @@ from zope.schema.interfaces import ITextLine
 import json
 import re
 
+# Workaround: remove it when collective.exportimport marks the request before
+# the browser layers: collective/collective.exportimport#298 (CHANGES.rst, 6.4.1).
+try:
+    from collective.exportimport.interfaces import IBase64BlobsMarker
+    from collective.exportimport.interfaces import IPathBlobsMarker
+    from collective.exportimport.serializer import FileFieldSerializerWithBlobPaths
+    from collective.exportimport.serializer import FileFieldSerializerWithBlobs
+    from collective.exportimport.serializer import ImageFieldSerializerWithBlobPaths
+    from collective.exportimport.serializer import ImageFieldSerializerWithBlobs
+except ImportError:
+    EXPORT_FILE_SERIALIZERS = EXPORT_IMAGE_SERIALIZERS = ()
+else:
+    EXPORT_FILE_SERIALIZERS = (
+        (IBase64BlobsMarker, FileFieldSerializerWithBlobs),
+        (IPathBlobsMarker, FileFieldSerializerWithBlobPaths),
+    )
+    EXPORT_IMAGE_SERIALIZERS = (
+        (IBase64BlobsMarker, ImageFieldSerializerWithBlobs),
+        (IPathBlobsMarker, ImageFieldSerializerWithBlobPaths),
+    )
+
 RESOLVEUID_RE = re.compile(".*?/resolve[Uu]id/([^/]*)/?(.*)$")
 KEYS_WITH_URL = ["linkUrl", "navigationRoot", "showMoreLink"]
+
+
+def export_serializer(serializers, field, context, request):
+    """The collective.exportimport serializer, during its exports with blobs.
+
+    collective.exportimport marks the request after our browser layer, so
+    the serializers below, registered for the layer, would win over its own:
+    the export would have download urls instead of the blobs.
+    """
+    for marker, factory in serializers:
+        if marker.providedBy(request):
+            return factory(field, context, request)
+    return None
 
 
 @implementer(IFieldSerializer)
@@ -68,6 +102,12 @@ class FileFieldViewModeSerializer(DefaultFieldSerializer):
     """
 
     def __call__(self):
+        serializer = export_serializer(
+            EXPORT_FILE_SERIALIZERS, self.field, self.context, self.request
+        )
+        if serializer is not None:
+            return serializer()
+
         namedfile = self.field.get(self.context)
         if namedfile is None:
             return
@@ -108,6 +148,12 @@ class FileFieldViewModeSerializer(DefaultFieldSerializer):
 @adapter(INamedImageField, IDexterityContent, IDesignPloneContenttypesLayer)
 class ImageFieldSerializer(BaseImageFieldSerializer):
     def __call__(self):
+        serializer = export_serializer(
+            EXPORT_IMAGE_SERIALIZERS, self.field, self.context, self.request
+        )
+        if serializer is not None:
+            return serializer()
+
         result = super().__call__()
         if result and IEnhancedLinksEnabled.providedBy(self.context):
             result.update(
