@@ -1,7 +1,7 @@
 Changelog
 =========
 
-6.4.1 (unreleased)
+6.4.1 (2026-12-22)
 ------------------
 
 - Fix exports of collective.exportimport with blobs (as base64 data or blob
