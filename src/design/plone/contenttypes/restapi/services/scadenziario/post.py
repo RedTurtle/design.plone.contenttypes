@@ -146,6 +146,92 @@ class ScadenziarioSearchPost(BaseService):
     }
     """
 
+    @staticmethod
+    def _normalize_query(query):
+        """Converte in DateTime i valori stringa (es. "2026-11-12") degli
+        operatori largerThan/lessThan sulle date. Gli indici
+        DateRecurringIndex (effectivestart/effectiveend) non sanno convertire
+        le stringhe e il catalogo va in errore (500).
+        """
+        normalized = []
+        for row in query:
+            row = dict(row)
+            operation = row.get("o", "")
+            value = row.get("v")
+            if (
+                ".operation.date." in operation
+                and operation.endswith(("largerThan", "lessThan"))
+                and isinstance(value, str)
+                and value
+            ):
+                try:
+                    row["v"] = DateTime(value)
+                except Exception:  # nosec
+                    pass
+            normalized.append(row)
+        return normalized
+
+    @staticmethod
+    def _get_range(query_for_catalog):
+        """Ricava (start, end) da usare per espandere le ricorrenze.
+
+        The "start"/"end" indexes can be parsed as:
+        - a [from, to] list with range "minmax" (e.g. "in the next N days"),
+        - a single date with range "min" or "max".
+        We always need to extract a single date (or None) for both start and
+        end, otherwise plone.event ignores the bound and returns every
+        occurrence.
+        """
+        start = None
+        end = None
+        start_crit = query_for_catalog.get("start") or query_for_catalog.get(
+            "effectivestart"
+        )
+        if start_crit:
+            value = start_crit.get("query")
+            range_ = start_crit.get("range", "")
+            if isinstance(value, (list, tuple)):
+                dates = [v for v in value if v]
+                if dates:
+                    start = min(dates)
+                    if range_ == "minmax" and len(dates) > 1:
+                        end = max(dates)
+            elif value:
+                if range_ == "max":
+                    end = value
+                else:
+                    start = value
+        end_crit = query_for_catalog.get("end") or query_for_catalog.get("effectiveend")
+        if end_crit and end is None:
+            value = end_crit.get("query")
+            range_ = end_crit.get("range", "")
+            # con "min" (es. "con fine evento da domani") non impostiamo
+            # un end: la generazione delle ricorrenze scarterebbe tutte
+            # quelle con inizio nel futuro (until < data della ricorrenza).
+            if range_ != "min" and value:
+                if isinstance(value, (list, tuple)):
+                    value = max(v for v in value if v)
+                end = value
+        return start, end
+
+    @staticmethod
+    def _filter_by_range(occurrences, start, end):
+        """Scarta le occorrenze che non si sovrappongono a [start, end]."""
+        if start is None and end is None:
+            return occurrences
+        start = DateTime(start) if start is not None else None
+        end = DateTime(end) if end is not None else None
+        result = []
+        for occ in occurrences:
+            occ_start = DateTime(occ.start)
+            occ_end = DateTime(occ.end) if occ.end else occ_start
+            if end is not None and occ_start > end:
+                continue
+            if start is not None and occ_end < start:
+                continue
+            result.append(occ)
+        return result
+
     def reply(self):
         data = json_body(self.request)
         query = data.get("query", None)
@@ -158,6 +244,7 @@ class ScadenziarioSearchPost(BaseService):
 
         if query is None:
             raise Exception("No query supplied")
+        query = self._normalize_query(query)
 
         if sort_order:
             sort_order = "descending" if sort_order == "descending" else "ascending"
@@ -196,19 +283,9 @@ class ScadenziarioSearchPost(BaseService):
         query_for_catalog = queryparser.parseFormquery(
             self.context, query, sort_on=sort_on, sort_order=sort_order
         )
-        start = None
-        end = None
-        if "start" in query_for_catalog:
-            start = query_for_catalog["start"]["query"]
-        if "end" in query_for_catalog:
-            if query_for_catalog["end"].get("range", "") != "min":
-                # per esempio, è impostato il filtro "con fine evento da domani".
-                # se impostiamo un'end (la data  di domani), poi nella generazione delle ricorrenze,
-                # vengono scartati tutti gli eventi che hanno una data di inizio nel futuro
-                # (https://github.com/plone/plone.event/blob/master/plone/event/recurrence.py#L141)
-                # perché la data della ricorrenza è maggiore di "until", che è quello che qui inviamo come end.
-                end = query_for_catalog["end"]["query"]
+        start, end = self._get_range(query_for_catalog)
         expanded_events = self.expand_events(events, 3, start, end)
+        expanded_events = self._filter_by_range(expanded_events, start, end)
         all_results = not_events + expanded_events
         brains_grouped = {}
         for brain in all_results:
