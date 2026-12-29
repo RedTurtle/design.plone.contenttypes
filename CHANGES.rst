@@ -4,7 +4,9 @@ Changelog
 6.4.2 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Fix upgrade step to 7001: creating the "Atto di nomina" Documento inside an
+  Incarico failed, because Incarico doesn't allow adding contents since 6.2.11.
+  [mamico]
 
 
 6.4.1 (2026-12-22)
