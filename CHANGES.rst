@@ -6,6 +6,9 @@ Changelog
 
 - Fix upgrade step to 7001: creating the "Atto di nomina" Documento inside an
   Incarico failed, because Incarico doesn't allow adding contents since 6.2.11.
+- Fix upgrade step to 7001: convert the old NamedImage values of Persona
+  ``foto_persona`` to blobs before creating the Incarico objects, otherwise
+  versioning failed with "'NamedImage' object has no attribute '_blob'".
   [mamico]
 
 

@@ -1,3 +1,4 @@
+from .to_7300 import to_7300
 from .upgrades import colors
 from .upgrades import logger
 from .upgrades import update_catalog
@@ -90,6 +91,11 @@ def create_incarico_for_persona(context):
     logger.info(
         f"{colors.DARKCYAN} Inizio a creare gli incarichi delle persone {colors.ENDC}"
     )
+    # foto_persona ora è un NamedBlobImage: i vecchi NamedImage vanno convertiti
+    # prima di modificare le persone, altrimenti il versioning va in errore.
+    # Lo step to_7300 può essere rieseguito senza problemi.
+    to_7300(context)
+
     # intids = getUtility(IIntIds)
     pc = api.portal.get_tool(name="portal_catalog")
     wftool = api.portal.get_tool(name="portal_workflow")
