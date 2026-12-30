@@ -9,6 +9,10 @@ Changelog
 - Fix upgrade step to 7001: convert the old NamedImage values of Persona
   ``foto_persona`` to blobs before creating the Incarico objects, otherwise
   versioning failed with "'NamedImage' object has no attribute '_blob'".
+- Fix upgrade step to 7001: contents of "Compensi" and "Importi di viaggio" were
+  not moved from Persona to Incarico ("'tuple' object has no attribute 'getId'").
+- Fix upgrade step to 7001: do not fail on UnitaOrganizzativa without a stored
+  ``contact_info`` value.
   [mamico]
 
 
