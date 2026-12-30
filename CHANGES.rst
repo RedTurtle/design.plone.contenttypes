@@ -15,6 +15,8 @@ Changelog
   ``contact_info`` value.
 - Fix upgrade step to 7200: adapt to the ``SUBFOLDERS_MAPPING`` structure changed
   in 6.2.11 ("string indices must be integers, not 'str'").
+- Remove intermediate commits from upgrade steps to 7304 and 7305: a failure in a
+  later step left the site partially upgraded.
   [mamico]
 
 

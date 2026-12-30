@@ -9,7 +9,6 @@ from plone.app.upgrade.utils import installOrReinstallProduct
 from Products.CMFPlone.interfaces import ISelectableConstrainTypes
 
 import logging
-import transaction
 
 logger = logging.getLogger(__name__)
 
@@ -88,7 +87,6 @@ def to_7304(context):
         i += 1
         if i % 100 == 0:
             logger.info(f"Progress: {i}/{tot}")
-            transaction.commit()
         doc = brain.getObject()
         doc.reindexObject(idxs=["parent"])
 
@@ -107,7 +105,6 @@ def to_7305(context):
         i += 1
         if i % 100 == 0:
             logger.info(f"Progress: {i}/{tot}")
-            transaction.commit()
         servizio = brain.getObject()
         FOLDER_ID = "modulistica"
         if FOLDER_ID not in servizio.keys():
