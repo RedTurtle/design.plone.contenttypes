@@ -1632,7 +1632,10 @@ def to_7200(context):
         if i % 100 == 0:
             logger.info(f"Progress: {i}/{tot}")
         container = brain.getObject()
-        mappings = SUBFOLDERS_MAPPING.get(container.portal_type, [])
+        # copia: SUBFOLDERS_MAPPING è condiviso e non va modificato
+        mappings = list(
+            SUBFOLDERS_MAPPING.get(container.portal_type, {}).get("content", [])
+        )
         persona_old_mapping = [
             {
                 "id": "foto-e-attivita-politica",

@@ -13,6 +13,8 @@ Changelog
   not moved from Persona to Incarico ("'tuple' object has no attribute 'getId'").
 - Fix upgrade step to 7001: do not fail on UnitaOrganizzativa without a stored
   ``contact_info`` value.
+- Fix upgrade step to 7200: adapt to the ``SUBFOLDERS_MAPPING`` structure changed
+  in 6.2.11 ("string indices must be integers, not 'str'").
   [mamico]
 
 
