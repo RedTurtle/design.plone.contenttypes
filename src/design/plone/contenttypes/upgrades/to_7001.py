@@ -1,3 +1,4 @@
+from .to_7300 import to_7300
 from .upgrades import colors
 from .upgrades import logger
 from .upgrades import update_catalog
@@ -8,6 +9,7 @@ from Acquisition import aq_base
 from collective.taxonomy.interfaces import ITaxonomy
 from plone import api
 from plone.base.utils import get_installer
+from plone.dexterity.utils import createContentInContainer
 from plone.namedfile.file import NamedBlobFile
 from Products.CMFPlone.interfaces import ISelectableConstrainTypes
 from Products.CMFPlone.utils import safe_hasattr
@@ -89,6 +91,11 @@ def create_incarico_for_persona(context):
     logger.info(
         f"{colors.DARKCYAN} Inizio a creare gli incarichi delle persone {colors.ENDC}"
     )
+    # foto_persona ora è un NamedBlobImage: i vecchi NamedImage vanno convertiti
+    # prima di modificare le persone, altrimenti il versioning va in errore.
+    # Lo step to_7300 può essere rieseguito senza problemi.
+    to_7300(context)
+
     # intids = getUtility(IIntIds)
     pc = api.portal.get_tool(name="portal_catalog")
     wftool = api.portal.get_tool(name="portal_workflow")
@@ -138,11 +145,14 @@ def create_incarico_for_persona(context):
 
         atto_nomina = None
         if safe_hasattr(persona, "atto_nomina") and getattr(persona, "atto_nomina"):
-            atto_nomina = api.content.create(
-                type="Documento",
+            # Incarico non permette di aggiungere Documento (vedi
+            # SUBFOLDERS_MAPPING), quindi qui saltiamo il controllo sui vincoli
+            atto_nomina = createContentInContainer(
+                incarico,
+                "Documento",
+                checkConstraints=False,
                 id="atto-di-nomina",
                 title="Atto di nomina",
-                container=incarico,
             )
             atto_nomina.description = f"Atto di nomina di {persona.title} per il ruolo di {incarico_title}"  # noqa
             # questo sotto rimane valido col vecchio schema del documento pubblico
@@ -192,14 +202,14 @@ def create_incarico_for_persona(context):
             incarico, "compensi-file"
         ):
             compensi = getattr(persona, "compensi-file")
-            for obj in compensi.contentItems():
+            for obj in compensi.contentValues():
                 api.content.move(source=obj, target=incarico["compensi-file"])
 
         if safe_hasattr(persona, "importi-di-viaggio-e-o-servizi") and safe_hasattr(
             incarico, "importi-di-viaggio-e-o-servizi"
         ):
             importi = getattr(persona, "importi-di-viaggio-e-o-servizi")
-            for obj in importi.contentItems():
+            for obj in importi.contentValues():
                 api.content.move(
                     source=obj, target=incarico["importi-di-viaggio-e-o-servizi"]
                 )
@@ -299,7 +309,9 @@ def create_pdc(context):
                 continue
 
             if not migrated_contact_info(obj):
-                if hasattr(aq_base(obj), "contact_info"):
+                # hasattr non basta: è vero anche quando c'è solo il default dello
+                # schema, e in quel caso il del fallisce
+                if "contact_info" in aq_base(obj).__dict__:
                     obj.old_contact_info = obj.contact_info
                     if obj.portal_type == "UnitaOrganizzativa":
                         del obj.contact_info

@@ -4,7 +4,20 @@ Changelog
 6.4.2 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Fix upgrade step to 7001: creating the "Atto di nomina" Documento inside an
+  Incarico failed, because Incarico doesn't allow adding contents since 6.2.11.
+- Fix upgrade step to 7001: convert the old NamedImage values of Persona
+  ``foto_persona`` to blobs before creating the Incarico objects, otherwise
+  versioning failed with "'NamedImage' object has no attribute '_blob'".
+- Fix upgrade step to 7001: contents of "Compensi" and "Importi di viaggio" were
+  not moved from Persona to Incarico ("'tuple' object has no attribute 'getId'").
+- Fix upgrade step to 7001: do not fail on UnitaOrganizzativa without a stored
+  ``contact_info`` value.
+- Fix upgrade step to 7200: adapt to the ``SUBFOLDERS_MAPPING`` structure changed
+  in 6.2.11 ("string indices must be integers, not 'str'").
+- Remove intermediate commits from upgrade steps to 7304 and 7305: a failure in a
+  later step left the site partially upgraded.
+  [mamico]
 
 
 6.4.1 (2026-12-22)
