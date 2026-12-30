@@ -1,7 +1,7 @@
 Changelog
 =========
 
-6.4.2 (unreleased)
+6.4.2 (2026-12-30)
 ------------------
 
 - Fix upgrade step to 7001: creating the "Atto di nomina" Documento inside an
