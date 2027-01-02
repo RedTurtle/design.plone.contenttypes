@@ -162,7 +162,7 @@ design.plone.externallogin==1.0.6
 design.plone.iocittadino==1.3.4
 design.plone.ioprenoto==1.2.10
 design.plone.iosegnalo==1.0.5
-design.plone.policy==5.0.21
+design.plone.policy==5.1.1
 diazo==2.0.6
 distro==1.9.0
 docutils==0.22.4
